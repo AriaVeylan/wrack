@@ -1,0 +1,7 @@
+# Swept spectral interference, followed by a persistent echo.
+codec ulaw
+rate 44100
+seed 1
+range all
+phaser rate=0.8 depth=0.9 feedback=0.6 stages=8 mix=0.7
+echo delay=28 feedback=0.7 mix=0.4

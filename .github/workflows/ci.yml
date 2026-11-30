@@ -1,0 +1,29 @@
+name: build-and-test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc-14, clang-18]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Dependencies
+        run: sudo apt-get update && sudo apt-get install -y gcc-14 clang-18 make pkg-config libncurses-dev perl libio-compress-perl groff locales
+      - name: Locale regression fixture
+        run: sudo localedef -i de_DE -f UTF-8 de_DE.UTF-8
+      - name: Tests
+        run: make -j2 CC=${{ matrix.cc }} test
+      - name: CLI without curses
+        run: make -j2 CC=${{ matrix.cc }} BUILD=build/cli TUI=0 test
+      - name: Address and undefined behavior sanitizers
+        if: matrix.cc == 'clang-18'
+        run: make -j2 CC=clang-18 BUILD=build/sanitize CFLAGS='-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined' LDFLAGS='-fsanitize=address,undefined' test
+      - name: Source archive, staged install, and uninstall
+        if: matrix.cc == 'gcc-14'
+        run: make CC=gcc-14 distcheck

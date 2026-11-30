@@ -1,0 +1,17 @@
+/build/
+/dist/
+/personal/
+/.agents/
+/.codex/
+/.aws/
+.env
+.env.*
+.DS_Store
+*.swp
+*~
+*.o
+*.a
+*.so
+*.tmp.*
+*.wracked.*
+session.wrack

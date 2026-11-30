@@ -1,0 +1,253 @@
+.TH WRACK 1 "November 2026" "wrack 0.1.0-rc.1" "User Commands"
+.SH NAME
+wrack \- raw-sample and byte-level databending
+.SH SYNOPSIS
+.B wrack
+.RI [ bend ] " [options] input..."
+.br
+.B wrack tui
+.RI "[options] input"
+.br
+.B wrack inspect
+.RI "[options] input..."
+.br
+.B wrack effects
+.RI "[name]"
+.br
+.B wrack help
+.SH DESCRIPTION
+wrack applies audio-style effects or byte transformations to a protected data
+region. Uncompressed BMP, RIFF/WAVE, and binary PGM/PPM are detected automatically.
+Every effect preserves file length. Binary output defaults to stdout; diagnostics
+use stderr. Input and processing are buffered, including pipes.
+.SH OPTIONS
+.TP
+.B --list-effects
+List available effects with parameter defaults and bounds.
+.TP
+.B --effect-help NAME
+Show details for one effect; equivalent to wrack effects NAME.
+.TP
+.B --list-codecs
+List raw sample interpretations.
+.TP
+.B --list-presets
+List built-in recipes.
+.TP
+.BR \-o ", " \-\-output " PATH"
+Output path, or a dash for stdout. Existing paths require --force.
+.TP
+.BR \-d ", " \-\-out-dir " DIR"
+Batch output directory; files are named name.wracked.ext.
+.TP
+.BR \-e ", " \-\-effect " LINE"
+Append an effect or recipe directive. Repeat to construct a chain.
+.TP
+.BR \-r ", " \-\-recipe " PATH"
+Append a recipe. May be repeated.
+.TP
+.BR \-p ", " \-\-preset " NAME"
+Append echo, acid, ghost, crunch, shred, or bitrot.
+.TP
+.B --codec NAME
+Append codec ulaw, alaw, u8, s8, s16le, or s16be. Default: ulaw.
+.TP
+.B --rate HZ
+Append sample interpretation rate. Default: 44100.
+.TP
+.B --seed N
+Append deterministic random seed. Default: 1.
+.TP
+.B --range A:B
+Append a data-relative half-open range, or all. Units: bytes (bare or b),
+percent (%), milliseconds (ms), seconds (s), and samples (smpl).
+Time/sample endpoints capture the codec and rate at this instruction.
+.TP
+.B --buffer 'N A:B'
+Store a region in slot 1 through 9 using the same units as --range.
+.TP
+.B --use N
+Select a previously defined region buffer for subsequent effects.
+.TP
+.B --repeat N
+Apply the last enabled effect N additional times (1 through 4096), retaining
+its captured region, parameters, codec, rate, and random seed. This does not
+advance or replace the current settings. The expanded chain is limited to
+4096 enabled effect applications.
+.TP
+.B --offset N
+Manually protect the first N bytes and expose the remainder.
+.TP
+.B --unsafe
+Expose every byte, including file headers. Mutually exclusive with --offset.
+.TP
+.B --max-bytes N
+Input limit, with optional K/M/G binary suffix. Default: 512M.
+.TP
+.B --save-recipe PATH
+Save the assembled recipe to a named file. In TUI mode, choose the destination
+used by :save and :x; no recipe is written until a save command.
+Recipe output must differ from all image inputs and outputs, even with --force.
+.TP
+.B --dry-run
+Process in memory and report without writing image output.
+.TP
+.B --progress
+Report the current CLI effect, application count, percentage, and elapsed
+seconds on stderr. Repeated applications are counted separately. Binary stdout
+remains clean. --quiet does not suppress explicitly requested progress.
+.TP
+.BR \-f ", " \-\-force
+Allow replacement of output and recipe files.
+.TP
+.BR \-q ", " \-\-quiet
+Suppress success diagnostics.
+.TP
+.BR \-h ", " \-\-help
+Open the interactive help reference on a terminal, starting at Shell, without
+an image input. Equivalent to wrack help. When input or output is redirected,
+or wrack was built with TUI=0, print plain command-line usage instead.
+.TP
+.B --help-text
+Always print command-line usage and exit, including on a terminal.
+.TP
+.B --version
+Print the application version and exit.
+.SH RECIPES
+One instruction per line; # starts a comment. Directives are codec, rate, seed,
+range, buffer, use, and repeat. buffer N A:B stores a range in slot 1 through 9; use N
+selects it. Effects use named numeric arguments such as echo delay=12 mix=0.6.
+Prefix an instruction with off to bypass it. State affects subsequent effects.
+Recipe and state options execute in command-line order. A recipe cannot unlock
+headers, change file size, invoke external code, or open files.
+.PP
+repeat or repeat N repeats the last enabled effect, retaining its captured
+context. The default count is one. Bypassed effects are skipped. Empty recipes
+and recipes containing only bypassed effects produce an unchanged copy.
+Lines are limited to 511 bytes; programs to 4096 instructions and 4096 expanded
+enabled effect applications. Percentages adapt to each input; time/sample units
+convert to fixed byte bounds when their range/buffer instruction executes.
+.SH EFFECTS
+Use wrack effects or --list-effects for all 39 effects and their parameter bounds.
+Use --effect-help NAME for one effect. New sample processors include reverb,
+delay, amplify, compressor, pitch (Change Pitch), notch, shelf, chorus, and flanger.
+Times use milliseconds and frequencies use Hz at the interpretation rate.
+Amplify db and shelf gain use decibels. Shelf type is 0 for low or 1 for high;
+delay type is 0 for regular, 1 for bouncing, or 2 for reverse bouncing echoes.
+Pitch semitones changes pitch while retaining duration; delay pitch changes the
+playback rate of successive echoes. Notch and shelf frequencies must be below
+half the interpretation rate. Reverb wet/dry are decibels; wetonly=1 removes dry input.
+All effects retain the file length and truncate tails at the selection boundary.
+.SH TUI
+Requires an 80 by 24 terminal. Press ? or :help for a three-column reference.
+In help, 1 through 5 chooses Keys, Modes, Commands, Effects, or Shell; h/l or
+Left/Right cycles sections. Tab/Shift-Tab chooses a column; j/k or Down/Up
+scrolls it. Page Down/Up moves a screen; g/G or Home/End jumps to its start/end.
+Esc, Ctrl-C, q, or ? closes help. All bindings, aliases, colon commands, effect parameters,
+recipe directives, and CLI options are listed, with wrapping and per-column
+scroll positions.
+.PP
+In Normal mode,
+h/l moves by display column and H/L by byte. v enters Visual selection; Enter
+accepts and Esc cancels. e opens the searchable effect browser and parameter
+form. r reverses the selected bytes. y1 through y9 store regions; quote followed
+by 1 through 9 recalls them. Buffers persist in saved recipes.
+.PP
+Applying an effect displays a processing notice before rendering. The status
+line shows the current effect, its position in the chain, per-effect percent,
+elapsed seconds, and an activity spinner. Percent is work progress, not a time
+estimate. The same indicator covers undo, redo, recipe loading, and manual
+rendering. Native image previews remain in place until the result is ready.
+O toggles preview overlays in Normal, Visual, Chain, and Buffers, restoring the
+last annotation style. It preserves the selection, cursor, and current mode.
+The large preview shows the overlay state and this shortcut in its controls.
+.PP
+^, g, or Home jumps to the data start; $, G, or End jumps to its end.
++ or = zooms into a smaller byte span around the cursor. Each waveform column
+then covers fewer bytes, so h/l or arrow-key motions allow finer Visual selections.
+- zooms out to a wider span for an overview. Zoom changes the view, not file
+contents. H/L always moves one byte; z fits the selection and Z shows all data.
+.PP
+Tab cycles waveform, effect chain, and buffers. In Chain mode, j/k selects,
+e edits parameters, d deletes, J/K reorders, and t bypasses. Effect regions and
+settings move with their effects. u undoes and Ctrl-R redoes. Changes render
+automatically; o toggles original view.
+.PP
+:repeat appends another application of the last enabled effect in the chain,
+retaining its parameters, region, codec, rate, and seed. Each repeat adds a recipe
+entry and an undo step. Applying an effect and repeating three times requires
+four undos to remove. Empty or entirely bypassed chains have nothing to repeat.
+:render refreshes the existing chain without adding effects or undo steps.
+.PP
+Ctrl-C acts like Esc throughout the TUI: it cancels a prompt, parameter form,
+Visual selection, or pending key prefix, closes help, or returns from a panel.
+It does not exit or discard your work. A hint explains :q to quit and :x to save
+both outputs and quit; it clears after three seconds or the next keypress.
+SIGINT is treated as cancellation; SIGTERM and SIGHUP still terminate the TUI.
+.PP
+The lower right image overview maps selections to BMP/PGM/PPM pixels. Cyan
+indicates selection, magenta the cursor, and yellow/orange/red overlapping
+enabled effect targets (1/2/3+). Other formats show a labeled byte map.
+Kitty-compatible terminals and iTerm2 display native images; others use text.
+p, P, or :preview toggles a larger view. :overlay or :overlay toggle hides/restores
+annotations. :overlay off shows the clean image; :overlay on restores the last
+enabled settings. :overlay both, selection, or heat chooses annotations. Undo/redo refresh the image
+and coverage, with history counts in the footer.
+.PP
+:preview large or small chooses size; auto, text, kitty, iterm, or off chooses
+the backend. WRACK_PREVIEW sets the startup backend. Automatic detection uses
+terminal environment hints; tmux/screen default to text. Graphics forwarding
+through multiplexers is not implemented. Preview settings are not recipe edits.
+.PP
+Native previews retain the previous image and refresh after about 200 ms without
+keyboard input. The waveform and selection readout remain immediate. Use
+:preview immediate to update on each change, or :preview deferred to restore
+the default delay. WRACK_PREVIEW_REFRESH=immediate or deferred sets the startup
+preference. Initial display and layout changes draw immediately.
+.PP
+Colon opens advanced commands: :select 10%:40%, :select 100ms:1s,
+:goto 100ms, :duration 250ms, :store 2, :recall 2, :apply @2 reverse,
+:effects, :buffers, :codec alaw, :rate 44100, :seed 42, :write PATH,
+:save PATH, and :read PATH. Time units use the current codec and rate.
+The prompt supports history and completion. Writing and saving are command-only:
+:w or :write writes the image; :s or :save saves the recipe. An optional path
+chooses the destination; omitting it uses the current destination.
+:w!/:write! and :s!/:save! replace files;
+:q! discards unsaved recipe changes. Header protection is set at startup.
+Quit with :q from the command prompt. In help and other panels, q only closes
+the screen or returns to the previous mode. :q refuses unsaved recipe/buffer edits.
+.PP
+:x (or :xit) writes the image AND saves the recipe, then quits only if both succeed.
+:write writes only the image and stays open; :save saves only the recipe and
+stays open.
+The image uses the current output path; the recipe uses the last :save path,
+startup --save-recipe path, or session.wrack. :x PATH chooses a new image destination. The destinations must
+differ. Files already saved this session without subsequent edits are skipped.
+:x! or startup --force allows replacement. A failure keeps the editor open;
+if only the image save succeeded, that image remains saved and is skipped on
+an unchanged retry. Each file is saved atomically, but the pair is not a transaction.
+.SH EXIT STATUS
+0 on success, 1 for input/processing/output failures, 2 for usage or recipe
+errors. Batch processing continues after individual failures. A TUI terminated
+by SIGTERM or SIGHUP returns 130. SIGINT cancels the current interaction without
+exiting the TUI.
+.SH NOTES
+Preserving structural bytes does not guarantee arbitrary corrupted payloads
+remain valid. Compressed PNG/JPEG are not automatically protected. Never redirect
+stdout into the input file: the shell truncates it before wrack starts.
+.SH FILES
+Installation places example recipes under PREFIX/share/wrack/recipes and
+guides under PREFIX/share/doc/wrack. PREFIX defaults to /usr/local.
+.SH EXAMPLES
+.nf
+wrack --preset ghost input.bmp -o ghost.bmp
+wrack --codec ulaw --range 10ms:100ms -e phaser --repeat 3 in.bmp -o out.bmp
+wrack --buffer '1 20%:60%' --use 1 -e reverse in.bmp -o out.bmp
+wrack -r style.wrack --out-dir results images/*.bmp
+wrack --progress -r style.wrack - < input.bmp > output.bmp
+wrack tui input.bmp --save-recipe style.wrack -o output.bmp
+.fi
+.SH SEE ALSO
+.BR ncurses (3)
+.SH LICENSE
+MIT.

@@ -1,0 +1,6 @@
+# Codec-independent corruption. Header and trailer guards still apply.
+seed 2026
+range all
+bitrot probability=0.012
+range 60%:100%
+dropout probability=0.08 block=32 value=0

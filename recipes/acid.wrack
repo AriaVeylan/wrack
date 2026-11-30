@@ -1,0 +1,6 @@
+# Nonlinear harmonics through a resonant sweep.
+codec alaw
+rate 44100
+range all
+chebyshev order=5 mix=0.7
+wah rate=3 low=120 high=6000 q=3 mix=0.65

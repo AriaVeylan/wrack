@@ -1,0 +1,8 @@
+# Block sizes are bytes; choose multiples of a scanline for horizontal tears.
+seed 42
+range 15%:85%
+shuffle block=1536
+stutter block=192 repeats=4
+range all
+codec ulaw
+echo delay=3.5 feedback=0.3 mix=0.25

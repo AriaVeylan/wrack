@@ -1,0 +1,7 @@
+# A room full of pixel ghosts. All timing is in milliseconds.
+codec ulaw
+rate 44100
+range all
+amplify db=-6
+delay time=24 echoes=7 level=-4 type=1 pitch=0.5 mix=0.7
+reverb room=85 reverberance=70 damping=35 wet=-4 dry=0

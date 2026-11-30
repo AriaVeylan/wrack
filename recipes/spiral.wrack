@@ -1,0 +1,9 @@
+# Narrow interference, shifted grain, and swept comb patterns.
+codec alaw
+rate 44100
+range 20%:80%
+notch frequency=1200 q=8
+shelf type=1 frequency=3000 gain=6 mix=0.7
+pitch semitones=-5 window=30 mix=0.65
+compressor threshold=-24 ratio=6 attack=2 release=60 makeup=6
+flanger delay=1 depth=0.8 rate=1.2 feedback=-0.5 mix=0.6
