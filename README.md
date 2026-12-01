@@ -2,6 +2,8 @@
 
 Edit .bmp images as audio to make glitch art! Works best with image supporting terminals like `kitty`.
 
+Quick way to start with the Vim-like TUI: `./wrack tui image.bmp`
+
 `wrack` is a C23 databending workbench: a Unix command-line tool, an ncurses
 editor, and a reusable `libwrack`. Treat bitmap bytes as raw µ-law, A-law, or
 PCM samples, run effects over them, and put the resulting bytes back in the
